@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قمران · لوحة المقدّم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE projector race board for a room of teams
+   IDEA an expedition map: each team is a caravan travelling station to station toward the jar
+   PICTURE one lane per team with five drawn stations; the winner's scroll unrolls on top
+   COLOUR ochre ground, dark earth ink, Dead Sea turquoise for movement, clay for the jar/winner
+   TYPE Reem Kufi display + Cairo text
+   LAYOUT top bar; join panel (QR) beside the lanes on wide screens, stacked on phone */
+:root{color-scheme:light;--bg:#d9a85e;--sand:#f5e4c3;--ink:#24160d;--mute:#6b4f37;--sea:#0f7f86;--clay:#b4532d;--gold:#e9b949;--line:#c99a55;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Cairo,Tahoma,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{background:var(--ink);color:var(--sand);display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px max(16px,3vw)}
+.bar h1{font:700 clamp(22px,3vw,32px)/1.1 "Reem Kufi",Cairo,sans-serif;margin:0;flex:1 1 260px}
+.clock{font:800 clamp(26px,3.4vw,40px)/1 Cairo,sans-serif;font-variant-numeric:tabular-nums;background:#3a2617;padding:8px 14px;border-radius:10px;white-space:nowrap}
+.net{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.net i{width:11px;height:11px;border-radius:50%;background:#b3261e;display:block}
+.net.on i{background:#4cc38a}
+button{font:800 17px/1 Cairo,sans-serif;border:0;border-radius:10px;padding:12px 16px;min-height:46px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--sea);color:#fff}
+.rs{background:transparent;color:var(--sand);border:2px solid #6b4f37}
+.rs.arm{background:var(--bad);border-color:var(--bad)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20px max(16px,3vw) 40px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.join{order:-1}}
+.panel{background:var(--sand);border-radius:16px;padding:18px;box-shadow:0 3px 0 var(--line)}
+.join{text-align:center;align-self:start}
+.join h2,.lanes h2{font:700 24px/1.2 "Reem Kufi",Cairo,sans-serif;margin:0 0 10px}
+#qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:0 auto 10px}
+#qr img,#qr canvas{display:block;width:220px;height:220px}
+.url{font-size:13px;direction:ltr;overflow-wrap:anywhere;color:var(--mute);margin:0 0 12px}
+.count{font:800 56px/1 Cairo,sans-serif;color:var(--sea)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>لغز كهف قمران · لوحة المقدّم</h1>
+  <div class="net" id="net"><i></i><span>بنتصل…</span></div>
+  <div class="clock" id="clock">٠٠:٠٠</div>
+  <button class="rs" id="reset">جولة جديدة</button>
+  <button class="go" id="start">ابدأ اللعبة</button>
+</div>
+
+<style>
+.winner{grid-column:1/-1;display:none;background:linear-gradient(90deg,#e8cf9c,#fbf0d6 18%,#fbf0d6 82%,#e8cf9c);border-block:14px solid #8a5a33;border-radius:8px;padding:20px;text-align:center;animation:un 1s ease-out}
+.winner.on{display:block}
+@keyframes un{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+.winner .lb{font:700 20px/1 Cairo,sans-serif;color:var(--clay)}
+.winner .nm{font:700 clamp(40px,7vw,84px)/1.1 "Reem Kufi",Cairo,sans-serif;margin:8px 0}
+.winner .t{font:800 28px/1 Cairo,sans-serif;color:var(--sea);font-variant-numeric:tabular-nums}
+.podium{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:12px;font-weight:800;color:var(--mute)}
+</style>
+<div class="wrap">
+<section class="winner" id="winner" aria-live="polite"></section>
+
+<style>
+.lanes{align-self:start}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.lane{display:grid;grid-template-columns:44px minmax(110px,190px) minmax(0,1fr) 92px;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.lane:first-of-type{border-top:0}
+.rk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 Cairo,sans-serif;background:#ead2a4}
+.lane.done .rk{background:var(--clay);color:#fff}
+.lane.first .rk{background:var(--gold);color:var(--ink)}
+.tn{font:700 21px/1.2 "Reem Kufi",Cairo,sans-serif;overflow-wrap:anywhere}
+.wr{font-size:13px;color:var(--bad);font-weight:700}
+.trk{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.trk::before{content:"";position:absolute;top:19px;inset-inline:10%;height:4px;background:#e2c08a;border-radius:2px}
+.trk .fill{position:absolute;top:19px;inset-inline-start:10%;height:4px;background:var(--sea);border-radius:2px;transition:width .6s}
+.stn{position:relative;display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute);text-align:center}
+.stn svg{width:42px;height:42px;border-radius:50%;background:#efdcb5;padding:7px;border:3px solid #e2c08a}
+.stn.ok svg{background:#fff;border-color:var(--sea)}
+.stn.cur svg{background:var(--sea);border-color:var(--sea);animation:pl 1.4s infinite}
+.stn.cur svg *{stroke:#fff}
+@keyframes pl{50%{box-shadow:0 0 0 7px rgba(15,127,134,.25)}}
+.tt{font:800 22px/1 Cairo,sans-serif;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+.tt small{display:block;font:600 12px Cairo,sans-serif;color:var(--mute);margin-top:4px}
+@media(max-width:640px){.lane{grid-template-columns:40px minmax(0,1fr) auto}.trk{grid-column:1/-1}.stn span{display:none}}
+</style>
+<section class="panel lanes"><h2>الفرق في الطريق للمخطوطة</h2><div id="lanes"></div></section>
+
+<aside class="panel join">
+  <h2>امسحوا وانضموا</h2>
+  <div id="qr"></div>
+  <p class="url" id="url"></p>
+  <div class="count" id="count">٠</div>
+  <div>فريق انضم</div>
+  <p class="hint">الترتيب: «جولة جديدة» قبل ما الفرق تنضم، وبعد ما الكل ينضم «ابدأ اللعبة».</p>
+</aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ======= إعدادات ======= */
+const TOPIC='qumran-gfu8i5e8py6uia';   // نفس القيمة اللي في index.html
+const SERVER='https://ntfy.sh';
+/* ======================= */
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return ar(String(Math.floor(s/60)).padStart(2,'0'))+':'+ar(String(s%60).padStart(2,'0'))};
+
+const STN=['انضم','المكان','الكهف','الجرة','المخطوطة'];
+const ICO=[
+ '<path d="M4 20 L12 5 L20 20 Z M12 5 V20" fill="none" stroke="#6b4f37" stroke-width="2" stroke-linejoin="round"/>',
+ '<path d="M5 6 H19 M8 6 V19 M16 6 V19 M5 19 H19" fill="none" stroke="#6b4f37" stroke-width="2" stroke-linecap="round"/>',
+ '<path d="M3 20 Q4 6 12 5 Q20 6 21 20 Z" fill="none" stroke="#6b4f37" stroke-width="2"/>',
+ '<path d="M9 3 H15 V6 Q20 9 19 14 Q18 20 12 20 Q6 20 5 14 Q4 9 9 6 Z" fill="none" stroke="#6b4f37" stroke-width="2" stroke-linejoin="round"/>',
+ '<path d="M6 4 H18 V20 H6 Z M4 4 H8 M16 20 H20 M9 9 H15 M9 13 H15" fill="none" stroke="#6b4f37" stroke-width="2" stroke-linecap="round"/>'
+];
+
+let teams={},startAt=0,skew=0,connected=false,lastWinners='';
+
+/* رابط اللاعبين والـ QR */
+const playURL=new URL('./',location.href).href;
+$('url').textContent=playURL;
+try{new QRCode($('qr'),{text:playURL,width:440,height:440,colorDark:'#24160d',colorLight:'#ffffff'})}catch(e){$('qr').textContent='QR مش متاح، ابعتوا الرابط'}
+
+function publish(m){return fetch(SERVER+'/'+TOPIC,{method:'POST',body:JSON.stringify(m)})}
+
+function handle(d){
+  let m;try{m=JSON.parse(d.message)}catch(e){return}
+  const at=d.time*1000;
+  if(m.t==='reset'){teams={};startAt=0;return}
+  if(m.t==='start'){startAt=at;return}
+  if(!m.id)return;
+  const T=teams[m.id]||(teams[m.id]={id:m.id,joinAt:at,stage:0,wrong:0,winAt:0});
+  T.team=String(m.team||'فريق').slice(0,20);
+  T.stage=Math.max(T.stage,Math.min(5,+m.stage||0));
+  T.wrong=Math.max(T.wrong,+m.wrong||0);
+  T.upd=at;
+  if(m.t==='win'&&!T.winAt)T.winAt=at;
+}
+
+function render(){
+  const list=Object.values(teams);
+  const done=list.filter(t=>t.winAt).sort((a,b)=>a.winAt-b.winAt);
+  const rest=list.filter(t=>!t.winAt).sort((a,b)=>b.stage-a.stage||a.upd-b.upd);
+  const order=[...done,...rest];
+  $('count').textContent=ar(list.length);
+  const now=Date.now()+skew;
+  $('clock').textContent=startAt?fmt((done.length===list.length&&list.length?done[done.length-1].winAt:now)-startAt):fmt(0);
+  $('lanes').innerHTML=order.length?order.map((t,i)=>{
+    const st=t.winAt?5:t.stage;
+    const pct=Math.min(4,st)/4*80;
+    const time=t.winAt?fmt(t.winAt-startAt):startAt?fmt(now-startAt):'—';
+    const cls=t.winAt?(i===0?'done first':'done'):'';
+    return `<div class="lane ${cls}">
+      <div class="rk">${t.winAt?ar(i+1):'·'}</div>
+      <div><div class="tn">${esc(t.team)}</div><div class="wr">${t.wrong?ar(t.wrong)+' غلطة':'من غير غلط'}</div></div>
+      <div class="trk"><div class="fill" style="width:${pct}%"></div>${STN.map((s,k)=>{
+        const c=k<st||t.winAt?'ok':k===st?'cur':'';
+        return `<div class="stn ${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${s}</span></div>`}).join('')}</div>
+      <div class="tt">${time}<small>${t.winAt?'وصل للمخطوطة':startAt?'لسه بيدوّر':'مستني البداية'}</small></div></div>`}).join('')
+    :`<div class="empty">لسه مفيش فرق. خلّي الفرق تمسح الـ QR وتكتب اسمها.</div>`;
+  const key=done.map(t=>t.id).join();
+  if(key!==lastWinners){lastWinners=key;
+    const w=$('winner');
+    if(done.length){const f=done[0];
+      w.innerHTML=`<div class="lb">الفريق الفائز</div><div class="nm">${esc(f.team)}</div><div class="t">${fmt(f.winAt-startAt)}</div>`+
+        (done.length>1?`<div class="podium">${done.slice(1,3).map((t,i)=>`<span>${ar(i+2)}. ${esc(t.team)} · ${fmt(t.winAt-startAt)}</span>`).join('')}</div>`:'');
+      w.classList.add('on')}else w.classList.remove('on');
+  }
+  $('start').textContent=startAt?'اللعبة شغالة':'ابدأ اللعبة';
+}
+setInterval(render,500);
+
+function listen(){
+  const es=new EventSource(SERVER+'/'+TOPIC+'/sse?since=3h');
+  es.addEventListener('open',ev=>{connected=true;try{skew=JSON.parse(ev.data).time*1000-Date.now()}catch(e){}net()});
+  es.onerror=()=>{connected=false;net()};
+  es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.event==='message')handle(d)}catch(e){}};
+}
+function net(){$('net').className='net'+(connected?' on':'');$('net').querySelector('span').textContent=connected?'متصل':'مش متصل… بنحاول تاني'}
+
+$('start').onclick=()=>{if(startAt)return;publish({t:'start'}).catch(()=>alert2('الإشارة ما اتبعتتش، جرّب تاني'))};
+let armT=0;
+$('reset').onclick=e=>{const b=e.currentTarget;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='متأكد؟ اضغط تاني';armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='جولة جديدة'},4000);return}
+  clearTimeout(armT);b.classList.remove('arm');b.textContent='جولة جديدة';publish({t:'reset'}).catch(()=>alert2('ما اتبعتش، جرّب تاني'))};
+function alert2(t){const n=$('net');n.querySelector('span').textContent=t}
+
+listen();render();
+}
+</script>
+</body>
+</html>
