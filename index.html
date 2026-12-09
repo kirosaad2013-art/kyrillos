@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لغز كهف قمران</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9a85e;--sand:#f5e4c3;--ink:#24160d;--mute:#6b4f37;--sea:#0f7f86;--clay:#b4532d;--ok:#2f7d32;--bad:#b3261e;--line:#c99a55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--sand);display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw)}
+.bar h1{font:700 20px/1.1 "Reem Kufi",Cairo,sans-serif;margin:0;flex:1}
+.tm{font:800 20px/1 Cairo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:#3a2617;padding:6px 10px;border-radius:8px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sand);display:block}
+.dots i.on{background:var(--sand)}
+.dots i.cur{background:var(--sea);border-color:var(--sea)}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--sand);border-radius:16px;padding:20px;box-shadow:0 3px 0 var(--line)}
+.st{font:700 15px/1 Cairo,sans-serif;color:var(--sea);margin:0 0 6px}
+h2{font:700 clamp(26px,7vw,34px)/1.15 "Reem Kufi",Cairo,sans-serif;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px}
+.clue{background:#fff7e6;border-inline-start:4px solid var(--clay);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+.btn{font:800 18px/1 Cairo,sans-serif;border:0;border-radius:12px;padding:14px 18px;min-height:52px;background:var(--sea);color:#fff;cursor:pointer;width:100%}
+.btn:active{transform:translateY(2px)}
+.btn.sec{background:transparent;color:var(--ink);border:2px solid var(--line);width:auto;min-height:44px;font-size:16px;padding:8px 14px}
+.btn:focus-visible,.tile:focus-visible,.key:focus-visible,.opt:focus-visible,.cave:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input{font:600 18px Cairo,sans-serif;width:100%;padding:12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);margin:0 0 14px}
+.slots{display:flex;gap:8px;justify-content:center;margin:6px 0 16px}
+.slot{width:52px;height:60px;border-radius:10px;border:2px dashed var(--clay);display:grid;place-items:center;font:700 30px "Reem Kufi",sans-serif;background:#fff7e6}
+.slot.f{border-style:solid;background:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.tile{width:56px;height:56px;border-radius:12px;border:0;background:var(--clay);color:#fff;font:700 28px "Reem Kufi",sans-serif;cursor:pointer;box-shadow:0 4px 0 #7d3519}
+.tile[disabled]{opacity:.25;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.msg{min-height:28px;text-align:center;font-weight:800;margin:8px 0 0}
+.msg.b{color:var(--bad)}.msg.g{color:var(--ok)}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.scene{position:relative;border-radius:14px;overflow:hidden;margin:0 0 12px;aspect-ratio:4/3;background:#f2c98a}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.cave{cursor:pointer}
+.cave text{font:800 26px Cairo,sans-serif;fill:#f5e4c3;paint-order:stroke;stroke:#24160d;stroke-width:4px}
+.jar{display:block;margin:0 auto 10px;width:150px;height:170px}
+.code{display:flex;gap:8px;justify-content:center;direction:ltr;margin:0 0 12px}
+.code b{width:54px;height:62px;border-radius:10px;background:#fff;border:2px solid var(--clay);display:grid;place-items:center;font:800 32px Cairo,sans-serif}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;direction:ltr}
+.key{min-height:56px;border-radius:12px;border:0;background:#fff7e6;box-shadow:0 3px 0 var(--line);font:800 24px Cairo,sans-serif;color:var(--ink);cursor:pointer}
+.key.k2{background:var(--sea);color:#fff;box-shadow:0 3px 0 #0a5a5f;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:64px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 22px "Reem Kufi",Cairo,sans-serif;color:var(--ink);cursor:pointer}
+.pen{position:fixed;inset:0;z-index:9;background:rgba(36,22,13,.88);color:var(--sand);display:none;place-items:center;text-align:center;padding:24px}
+.pen.on{display:grid}
+.pen b{display:block;font:800 72px/1 Cairo,sans-serif;margin:10px 0}
+.win{text-align:center}
+.scroll{background:linear-gradient(90deg,#e8cf9c,#fbf0d6 20%,#fbf0d6 80%,#e8cf9c);border-radius:6px;padding:22px 16px;margin:10px 0 14px;border-block:10px solid #8a5a33;animation:un .9s ease-out}
+@keyframes un{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+.big{font:800 clamp(44px,14vw,64px)/1 Cairo,sans-serif;color:var(--sea);margin:8px 0}
+.tn{font:700 clamp(28px,8vw,40px)/1.15 "Reem Kufi",sans-serif;margin:4px 0}
+.small{font-size:14px;color:var(--mute)}
+.wait{text-align:center}
+.sand{width:90px;height:90px;margin:8px auto 14px;border-radius:50%;border:8px solid #e7c58e;border-top-color:var(--sea);animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.net{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="bar"><h1>لغز كهف قمران</h1><div class="dots" id="dots"></div><div class="tm" id="tm">٠٠:٠٠</div></div>
+<main id="app"><div class="card"><h2>جاري التحميل…</h2></div></main>
+<div class="pen" id="pen"><div><div id="penT">الإجابة غلط!</div><b id="penN">٨</b><div>استنّوا شوية وحاولوا تاني</div></div></div>
+
+<script>
+{
+/* ======= إعدادات ======= */
+const TOPIC='qumran-gfu8i5e8py6uia';   // نفس القيمة لازم تكون في host.html
+const SERVER='https://ntfy.sh';
+const PEN=8;                            // ثواني العقوبة
+/* ======================= */
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const app=$('app');
+const KEY='qumran-live-v1';
+const fresh=()=>({stage:0,team:'',id:'',t0:0,tEnd:0,penUntil:0,word:[],code:'',wrong:0,joined:false,joinedAt:0});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d.stage==='number')S=Object.assign(S,d)}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let connected=false;
+
+function send(m,tries=2){
+  m.id=S.id;m.team=S.team;m.wrong=S.wrong;
+  fetch(SERVER+'/'+TOPIC,{method:'POST',body:JSON.stringify(m)}).catch(()=>{if(tries>1)setTimeout(()=>send(m,tries-1),2500)});
+}
+
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return ar(String(Math.floor(s/60)).padStart(2,'0'))+':'+ar(String(s%60).padStart(2,'0'))};
+function tick(){
+  const now=S.tEnd||Date.now();
+  $('tm').textContent=S.t0?fmt(now-S.t0):fmt(0);
+  const left=Math.ceil((S.penUntil-Date.now())/1000);
+  if(left>0){$('pen').classList.add('on');$('penN').textContent=ar(left)}else $('pen').classList.remove('on');
+}
+setInterval(tick,250);
+function dots(){$('dots').innerHTML=[1,2,3,4].map(i=>`<i class="${S.stage>i?'on':S.stage===i?'cur':''}"></i>`).join('')}
+
+function wrong(el,txt){
+  S.wrong++;S.penUntil=Date.now()+PEN*1000;$('penT').textContent=txt||'الإجابة غلط!';persist();tick();
+  if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+}
+function go(n){
+  S.stage=n;
+  if(n===5){S.tEnd=Date.now();send({t:'win',stage:5,ms:S.tEnd-S.t0})}
+  else if(n>=1)send({t:'stage',stage:n});
+  persist();render();window.scrollTo(0,0);
+}
+function startGame(at){if(S.stage!==0||!S.joined)return;S.t0=at||Date.now();go(1)}
+
+/* ---------- الشاشات ---------- */
+const V={};
+V[0]=()=>S.joined?`<div class="card wait">
+  <p class="st">فريق «${esc(S.team)}» انضم</p>
+  <div class="sand" aria-hidden="true"></div>
+  <h2>استنّوا إشارة البداية</h2>
+  <p>أول ما المقدّم يدوس «ابدأ»، اللغز الأول هيظهر عندكم لوحده.</p>
+  <p>قدامكم <b>٤ ألغاز</b>. أي إجابة غلط = <b>${ar(PEN)} ثواني</b> عقوبة. أول فريق يوصل للمخطوطة يكسب.</p>
+  <button class="btn sec" id="manual" hidden>المقدّم قال ابدأوا</button>
+  <p class="net" id="net"></p></div>`
+:`<div class="card">
+  <p class="st">رحلة إلى برية يهوذا</p>
+  <h2>فين المخطوطة؟</h2>
+  <p>راعي صغير كان بيدوّر على معزة تايهة جنب البحر الميت… ولقى حاجة غيّرت تاريخ دراسة الكتاب المقدس.</p>
+  <label for="team" class="st">اسم الفريق</label>
+  <input id="team" maxlength="20" placeholder="مثلاً: فريق الرعاة" autocomplete="off">
+  <button class="btn" id="join">انضم للعبة</button>
+  <p class="msg b" id="m0"></p></div>`;
+
+const LET=['ق','م','ر','ا','ن','س','ل'];
+const ORDER=[3,6,0,5,2,4,1];
+V[1]=()=>`<div class="card" id="c1">
+  <p class="st">اللغز ١ من ٤ · المكان</p>
+  <h2>رتّبوا اسم المكان</h2>
+  <div class="clue">خرابة قديمة على الشط الشمالي الغربي للبحر الميت، جنبها جرف مليان كهوف. اسمها <b>٥ حروف</b> وبيبدأ بحرف القاف.</div>
+  <div class="slots">${[0,1,2,3,4].map(i=>`<div class="slot ${S.word[i]!=null?'f':''}">${S.word[i]!=null?LET[S.word[i]]:''}</div>`).join('')}</div>
+  <div class="tiles">${ORDER.map(i=>`<button class="tile" data-i="${i}" ${S.word.includes(i)?'disabled':''}>${LET[i]}</button>`).join('')}</div>
+  <div class="row"><button class="btn sec" id="undo">امسح آخر حرف</button><button class="btn sec" id="clr">ابدأ من الأول</button></div>
+  <p class="msg" id="m1"></p></div>`;
+
+const CAVES=[{n:1,x:120,y:150},{n:2,x:300,y:120},{n:3,x:480,y:160},{n:4,x:90,y:300},{n:5,x:290,y:320},{n:6,x:500,y:300}];
+const FAIL=['صدى… الكهف فاضي','خفّاش طار في وشّكم!','مفيش غير تراب','المعزة مش هنا كمان','صوت حجر على حجر… لا'];
+V[2]=()=>`<div class="card" id="c2">
+  <p class="st">اللغز ٢ من ٤ · الكهف</p>
+  <h2>ارموا الحجر في الكهف الصح</h2>
+  <div class="clue">الراعي رمى حجر جوه كهف وسمع صوت فخار بيتكسر. الكهف ده:<br>• في <b>الصف اللي فوق</b><br>• رقمه <b>فردي</b><br>• <b>مش</b> أول كهف في الصف</div>
+  <div class="scene"><svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="جرف صخري فيه ستة كهوف فوق البحر الميت">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d79c"/><stop offset="1" stop-color="#eab36a"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb3b3"/><stop offset="1" stop-color="#0f7f86"/></linearGradient>
+    <radialGradient id="hole" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#140b06"/><stop offset="1" stop-color="#3b2214"/></radialGradient></defs>
+    <rect width="600" height="450" fill="url(#sky)"/>
+    <path d="M0 60 Q80 20 170 50 T340 40 T520 55 T600 45 V400 H0Z" fill="#c98a49"/>
+    <path d="M0 220 Q120 200 230 225 T460 215 T600 230 V400 H0Z" fill="#b8763b"/>
+    <path d="M0 60 Q80 20 170 50 T340 40 T520 55 T600 45 V70 Q500 80 400 66 T200 74 T0 84Z" fill="#e0a865"/>
+    <path d="M0 395 Q150 380 300 392 T600 388 V450 H0Z" fill="url(#sea)"/>
+    <path d="M40 415 h70 M200 425 h90 M400 412 h60" stroke="#bfe8e4" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    ${CAVES.map(c=>`<g class="cave" data-n="${c.n}" tabindex="0" role="button" aria-label="كهف ${c.n}">
+      <ellipse cx="${c.x}" cy="${c.y+46}" rx="62" ry="10" fill="#8f5a2a" opacity=".5"/>
+      <path d="M${c.x-52} ${c.y+44} Q${c.x-50} ${c.y-34} ${c.x} ${c.y-38} Q${c.x+50} ${c.y-34} ${c.x+52} ${c.y+44}Z" fill="url(#hole)" stroke="#e7b575" stroke-width="4"/>
+      <text x="${c.x}" y="${c.y+20}" text-anchor="middle">${ar(c.n)}</text></g>`).join('')}
+  </svg></div>
+  <p class="msg" id="m2">اضغطوا على كهف عشان ترموا الحجر</p></div>`;
+
+V[3]=()=>`<div class="card" id="c3">
+  <p class="st">اللغز ٣ من ٤ · الجرة</p>
+  <h2>افتحوا الجرة المقفولة</h2>
+  <svg class="jar" viewBox="0 0 150 170" aria-hidden="true"><ellipse cx="75" cy="162" rx="48" ry="7" fill="#8a5a33" opacity=".35"/>
+    <path d="M52 22 h46 v14 q34 18 34 66 q0 48 -30 58 h-54 q-30 -10 -30 -58 q0 -48 34 -66z" fill="#b4532d"/>
+    <path d="M60 40 q-26 20 -24 64 q2 40 22 52" fill="none" stroke="#d9794a" stroke-width="6" stroke-linecap="round"/>
+    <rect x="46" y="10" width="58" height="16" rx="6" fill="#7d3519"/><path d="M40 70 h70 M38 96 h74" stroke="#7d3519" stroke-width="3" opacity=".6"/></svg>
+  <div class="clue">الغطا عليه قفل ٤ أرقام: <b>السنة</b> اللي اتلقت فيها المخطوطات.<br>هي جت بعد نهاية الحرب العالمية التانية <b>بسنتين</b>.</div>
+  <div class="code">${[0,1,2,3].map(i=>`<b>${S.code[i]!=null?ar(S.code[i]):''}</b>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}">${ar(d)}</button>`).join('')}
+    <button class="key" data-d="del" aria-label="مسح">⌫</button><button class="key" data-d="0">${ar(0)}</button><button class="key k2" data-d="ok">افتح</button></div>
+  <p class="msg" id="m3"></p></div>`;
+
+const OPTS=['إرميا','إشعياء','حزقيال','دانيال'];
+V[4]=()=>`<div class="card" id="c4">
+  <p class="st">اللغز ٤ من ٤ · المخطوطة</p>
+  <h2>المخطوطة الكبيرة دي سفر مين؟</h2>
+  <div class="clue">جوه الجرة مخطوطة جلد طولها حوالي ٧ متر، فيها سفر نبي كامل، ومكتوب فيها:<br><b>«ها العذراء تحبل وتلد ابنا وتدعو اسمه عمانوئيل»</b></div>
+  <div class="opts">${OPTS.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>
+  <p class="msg" id="m4"></p></div>`;
+
+V[5]=()=>`<div class="card win">
+  <p class="st">لقيتوا المخطوطة!</p>
+  <div class="scroll"><div class="tn">${esc(S.team)}</div><div class="big">${fmt(S.tEnd-S.t0)}</div><div>وقت الوصول للمخطوطة</div></div>
+  <p><b>بصّوا على الشاشة الكبيرة</b>، ترتيبكم ظاهر هناك.</p>
+  <p class="small">ده اللي حصل فعلاً: سنة ١٩٤٧ راعي من قبيلة التعامرة رمى حجر في الكهف ١ في قمران، ولقى جرار فيها مخطوطات، منها سفر إشعياء الكامل. وده اللي هنحكيه في البرزنتيشن.</p></div>`;
+
+/* ---------- التفاعل ---------- */
+function msg(id,t,cls){const m=$(id);if(m){m.textContent=t;m.className='msg '+(cls||'')}}
+const blocked=()=>Date.now()<S.penUntil;
+
+function bind(){
+  if(S.stage===0&&!S.joined){
+    $('join').onclick=()=>{const v=$('team').value.trim();if(!v){msg('m0','اكتبوا اسم الفريق الأول','b');return}
+      S.team=v.slice(0,20);S.id=Math.random().toString(36).slice(2,10);S.joined=true;S.joinedAt=Date.now()+skew;persist();send({t:'join',stage:0});render();
+      if(pendingStart)startGame(pendingStart)};
+  }
+  if(S.stage===0&&S.joined){
+    $('manual').onclick=()=>startGame();
+    setTimeout(()=>{const b=$('manual');if(b&&!connected)b.hidden=false},15000);
+    netLine();
+  }
+  if(S.stage===1){
+    app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
+      if(blocked()||S.word.length>=5)return;S.word.push(+b.dataset.i);
+      if(S.word.length===5){const w=S.word.map(i=>LET[i]).join('');
+        if(w==='قمران'){render();msg('m1','صح! قمران','g');setTimeout(()=>go(2),700)}
+        else{S.word=[];render();wrong($('c1'),'ده مش اسم المكان!')}
+      }else render();
+    });
+    $('undo').onclick=()=>{S.word.pop();render()};
+    $('clr').onclick=()=>{S.word=[];render()};
+  }
+  if(S.stage===2){
+    app.querySelectorAll('.cave').forEach(g=>{
+      const hit=()=>{if(blocked())return;const n=+g.dataset.n;
+        if(n===3){msg('m2','طراااخ! صوت فخار بيتكسر… لقيتوا الكهف','g');setTimeout(()=>go(3),900)}
+        else{msg('m2',FAIL[n%FAIL.length],'b');wrong($('c2'),FAIL[n%FAIL.length])}};
+      g.onclick=hit;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}};
+    });
+  }
+  if(S.stage===3){
+    app.querySelectorAll('.key').forEach(k=>k.onclick=()=>{
+      if(blocked())return;const d=k.dataset.d;
+      if(d==='del'){S.code=S.code.slice(0,-1);render();return}
+      if(d==='ok'){
+        if(S.code.length<4){msg('m3','لسه ناقص أرقام','b');return}
+        if(S.code==='1947'){msg('m3','تِك! الجرة اتفتحت','g');setTimeout(()=>go(4),700)}
+        else{S.code='';render();wrong($('c3'),'القفل ما اتفتحش!')}
+        return}
+      if(S.code.length<4){S.code+=d;render()}
+    });
+  }
+  if(S.stage===4){
+    app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+      if(blocked())return;
+      if(o.dataset.o==='إشعياء'){o.style.background='#d8f0d9';msg('m4','صح! مخطوطة إشعياء الكبيرة','g');setTimeout(()=>go(5),800)}
+      else{o.disabled=true;o.style.opacity='.4';wrong($('c4'),'مش هو!')}
+    });
+  }
+}
+function netLine(){const n=$('net');if(n)n.textContent=connected?'متصلين بالشاشة الكبيرة':'بنحاول نتصل بالشاشة الكبيرة…'}
+function render(){app.innerHTML=V[S.stage]();dots();bind();tick()}
+
+/* ---------- الاتصال: إشارة البداية وإعادة الجولة ---------- */
+let pendingStart=0,lastReset=0,skew=0; // skew = وقت السيرفر - وقت الموبايل
+function listen(){
+  let es;
+  try{es=new EventSource(SERVER+'/'+TOPIC+'/sse?since=3h')}catch(e){return}
+  es.addEventListener('open',ev=>{connected=true;try{skew=JSON.parse(ev.data).time*1000-Date.now()}catch(e){}netLine();const b=$('manual');if(b)b.hidden=true});
+  es.onerror=()=>{connected=false;netLine()};
+  es.onmessage=ev=>{
+    let d,m;try{d=JSON.parse(ev.data);if(d.event!=='message')return;m=JSON.parse(d.message)}catch(e){return}
+    const at=d.time*1000;
+    if(m.t==='reset'){lastReset=Math.max(lastReset,at);pendingStart=0;
+      if(S.joined&&S.joinedAt&&at>S.joinedAt+1000){S=fresh();persist();render()}}
+    if(m.t==='start'&&at>=lastReset){
+      pendingStart=at-skew;if(S.joined&&S.stage===0)startGame(Math.min(pendingStart,Date.now()))}
+  };
+}
+render();listen();
+}
+</script>
+</body>
+</html>
