@@ -100,8 +100,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script>
 {
 /* ======= إعدادات ======= */
-const TOPIC='qumran-gfu8i5e8py6uia';   // نفس القيمة اللي في index.html
-const SERVER='https://ntfy.sh';
+const DB='https://qumran-game-default-rtdb.europe-west1.firebasedatabase.app';   // نفس القيمة اللي في index.html
 /* ======================= */
 const AR='٠١٢٣٤٥٦٧٨٩';
 const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
@@ -125,7 +124,10 @@ const playURL=new URL('./',location.href).href;
 $('url').textContent=playURL;
 try{new QRCode($('qr'),{text:playURL,width:440,height:440,colorDark:'#24160d',colorLight:'#ffffff'})}catch(e){$('qr').textContent='QR مش متاح، ابعتوا الرابط'}
 
-function publish(m){return fetch(SERVER+'/'+TOPIC,{method:'POST',body:JSON.stringify(m)})}
+function publish(m){return fetch(DB+'/q/ev.json',{method:'POST',body:JSON.stringify(Object.assign({},m,{ts:{'.sv':'timestamp'}}))}).then(r=>{if(!r.ok)throw 0})}
+fetch(DB+'/q/clock/host.json',{method:'PUT',body:'{".sv":"timestamp"}'}).then(r=>r.json()).then(t=>{if(typeof t==='number')skew=t-Date.now()}).catch(()=>{});
+let ev={};
+function rebuild(){teams={};startAt=0;Object.keys(ev).sort().forEach(k=>{const e=ev[k];if(e&&e.ts)handle({time:e.ts/1000,message:JSON.stringify(e)})})}
 
 function handle(d){
   let m;try{m=JSON.parse(d.message)}catch(e){return}
@@ -175,10 +177,14 @@ function render(){
 setInterval(render,500);
 
 function listen(){
-  const es=new EventSource(SERVER+'/'+TOPIC+'/sse?since=3h');
-  es.addEventListener('open',ev=>{connected=true;try{skew=JSON.parse(ev.data).time*1000-Date.now()}catch(e){}net()});
+  const es=new EventSource(DB+'/q/ev.json');
+  es.onopen=()=>{connected=true;net()};
   es.onerror=()=>{connected=false;net()};
-  es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.event==='message')handle(d)}catch(e){}};
+  const apply=merge=>e=>{try{const d=JSON.parse(e.data);connected=true;net();
+    if(d.path==='/'){if(merge)Object.assign(ev,d.data||{});else ev=d.data||{}}
+    else{const k=d.path.split('/')[1];if(d.data===null)delete ev[k];else if(d.path.split('/').length===2)ev[k]=merge?Object.assign(ev[k]||{},d.data):d.data}
+    rebuild()}catch(x){}};
+  es.addEventListener('put',apply(false));es.addEventListener('patch',apply(true));
 }
 function net(){$('net').className='net'+(connected?' on':'');$('net').querySelector('span').textContent=connected?'متصل':'مش متصل… بنحاول تاني'}
 
@@ -186,7 +192,7 @@ $('start').onclick=()=>{if(startAt)return;publish({t:'start'}).catch(()=>alert2(
 let armT=0;
 $('reset').onclick=e=>{const b=e.currentTarget;
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='متأكد؟ اضغط تاني';armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='جولة جديدة'},4000);return}
-  clearTimeout(armT);b.classList.remove('arm');b.textContent='جولة جديدة';publish({t:'reset'}).catch(()=>alert2('ما اتبعتش، جرّب تاني'))};
+  clearTimeout(armT);b.classList.remove('arm');b.textContent='جولة جديدة';fetch(DB+'/q/ev.json',{method:'DELETE'}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert2('ما اتمسحتش، جرّب تاني'))};
 function alert2(t){const n=$('net');n.querySelector('span').textContent=t}
 
 listen();render();

@@ -76,8 +76,7 @@ input{font:600 18px Cairo,sans-serif;width:100%;padding:12px;border-radius:10px;
 <script>
 {
 /* ======= إعدادات ======= */
-const TOPIC='qumran-gfu8i5e8py6uia';   // نفس القيمة لازم تكون في host.html
-const SERVER='https://ntfy.sh';
+const DB='https://qumran-game-default-rtdb.europe-west1.firebasedatabase.app';   // رابط Firebase Realtime Database (نفس القيمة في host.html)
 const PEN=8;                            // ثواني العقوبة
 /* ======================= */
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -85,16 +84,17 @@ const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const app=$('app');
-const KEY='qumran-live-v1';
-const fresh=()=>({stage:0,team:'',id:'',t0:0,tEnd:0,penUntil:0,word:[],code:'',wrong:0,joined:false,joinedAt:0});
+const KEY='qumran-live-v2';
+const fresh=()=>({stage:0,team:'',id:'',t0:0,tEnd:0,penUntil:0,word:[],code:'',wrong:0,joined:false,joinKey:''});
 let S=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d.stage==='number')S=Object.assign(S,d)}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let connected=false;
 
-function send(m,tries=2){
-  m.id=S.id;m.team=S.team;m.wrong=S.wrong;
-  fetch(SERVER+'/'+TOPIC,{method:'POST',body:JSON.stringify(m)}).catch(()=>{if(tries>1)setTimeout(()=>send(m,tries-1),2500)});
+function send(m,tries=3){
+  const body=Object.assign({},m,{id:S.id,team:S.team,wrong:S.wrong,ts:{'.sv':'timestamp'}});
+  return fetch(DB+'/q/ev.json',{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;return r.json()})
+    .catch(()=>{if(tries>1)return new Promise(res=>setTimeout(()=>res(send(m,tries-1)),2000))});
 }
 
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return ar(String(Math.floor(s/60)).padStart(2,'0'))+':'+ar(String(s%60).padStart(2,'0'))};
@@ -206,8 +206,9 @@ const blocked=()=>Date.now()<S.penUntil;
 function bind(){
   if(S.stage===0&&!S.joined){
     $('join').onclick=()=>{const v=$('team').value.trim();if(!v){msg('m0','اكتبوا اسم الفريق الأول','b');return}
-      S.team=v.slice(0,20);S.id=Math.random().toString(36).slice(2,10);S.joined=true;S.joinedAt=Date.now()+skew;persist();send({t:'join',stage:0});render();
-      if(pendingStart)startGame(pendingStart)};
+      S.team=v.slice(0,20);S.id=Math.random().toString(36).slice(2,10);S.joined=true;persist();render();
+      send({t:'join',stage:0}).then(r=>{if(r&&r.name){S.joinKey=r.name;persist()}});
+      if(pendingStart)startGame(Math.min(pendingStart,Date.now()))};
   }
   if(S.stage===0&&S.joined){
     $('manual').onclick=()=>startGame();
@@ -257,20 +258,29 @@ function netLine(){const n=$('net');if(n)n.textContent=connected?'متصلين �
 function render(){app.innerHTML=V[S.stage]();dots();bind();tick()}
 
 /* ---------- الاتصال: إشارة البداية وإعادة الجولة ---------- */
-let pendingStart=0,lastReset=0,skew=0; // skew = وقت السيرفر - وقت الموبايل
+let pendingStart=0,skew=0,ev={}; // skew = وقت السيرفر - وقت الموبايل
+fetch(DB+'/q/clock/'+Math.random().toString(36).slice(2,9)+'.json',{method:'PUT',body:'{".sv":"timestamp"}'})
+  .then(r=>r.json()).then(t=>{if(typeof t==='number')skew=t-Date.now()}).catch(()=>{});
+function apply(path,data,merge){
+  if(path==='/'){if(merge)Object.assign(ev,data||{});else ev=data||{}}
+  else{const k=path.split('/')[1];if(data===null)delete ev[k];else if(path.split('/').length===2)ev[k]=merge?Object.assign(ev[k]||{},data):data}
+  process();
+}
+function process(){
+  const list=Object.keys(ev).sort().map(k=>Object.assign({k},ev[k]));
+  // المقدّم عمل «جولة جديدة»: رسالة انضمامنا اتمسحت
+  if(S.joined&&S.joinKey&&!ev[S.joinKey]){S=fresh();persist();render();return}
+  const st=list.filter(e=>e.t==='start').pop();
+  pendingStart=st&&st.ts?st.ts-skew:0;
+  if(pendingStart&&S.joined&&S.stage===0)startGame(Math.min(pendingStart,Date.now()));
+}
 function listen(){
   let es;
-  try{es=new EventSource(SERVER+'/'+TOPIC+'/sse?since=3h')}catch(e){return}
-  es.addEventListener('open',ev=>{connected=true;try{skew=JSON.parse(ev.data).time*1000-Date.now()}catch(e){}netLine();const b=$('manual');if(b)b.hidden=true});
+  try{es=new EventSource(DB+'/q/ev.json')}catch(e){return}
+  es.onopen=()=>{connected=true;netLine();const b=$('manual');if(b)b.hidden=true};
   es.onerror=()=>{connected=false;netLine()};
-  es.onmessage=ev=>{
-    let d,m;try{d=JSON.parse(ev.data);if(d.event!=='message')return;m=JSON.parse(d.message)}catch(e){return}
-    const at=d.time*1000;
-    if(m.t==='reset'){lastReset=Math.max(lastReset,at);pendingStart=0;
-      if(S.joined&&S.joinedAt&&at>S.joinedAt+1000){S=fresh();persist();render()}}
-    if(m.t==='start'&&at>=lastReset){
-      pendingStart=at-skew;if(S.joined&&S.stage===0)startGame(Math.min(pendingStart,Date.now()))}
-  };
+  const h=merge=>e=>{try{const d=JSON.parse(e.data);connected=true;netLine();apply(d.path,d.data,merge)}catch(x){}};
+  es.addEventListener('put',h(false));es.addEventListener('patch',h(true));
 }
 render();listen();
 }
